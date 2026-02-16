@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌍 Refracción Sísmica PRO - ASTM D5777</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #2c3e50;
+        }
+
+        .container {
+            max-width: 1700px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 25px;
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .header h1 {
+            font-size: 26px;
+            margin-bottom: 8px;
+            font-weight: 800;
+            position: relative;
+            z-index: 1;
+            letter-spacing: 0.5px;
+        }
+
+        .header p {
+            font-size: 13px;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+            font-weight: 500;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.4);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 400px;
+            height: 400px;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00b894, #00cec9);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 184, 148, 0.5);
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #fd79a8, #e84393);
+            color: white;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(232, 67, 147, 0.5);
+        }
+
+        .btn-analyze {
+            background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+            color: white;
+        }
+
+        .btn-analyze:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(108, 92, 231, 0.5);
+        }
+
+        .btn-export {
+            background: linear-gradient(135deg, #00b894, #00cec9);
+            color: white;
+        }
+
+        .btn-export:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 206, 201, 0.5);
+        }
+
+        .btn-word {
+            background: linear-gradient(135deg, #0984e3, #74b9ff);
+            color: white;
+        }
+
+        .btn-word:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(9, 132, 227, 0.5);
+        }
+
+        .btn-clear {
+            background: linear-gradient(135deg, #ff7675, #d63031);
+            color: white;
+        }
+
+        .btn-clear:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(214, 48, 49, 0.5);
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #2c3e50;
+            margin: 25px 0 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .file-list {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 2px solid #dee2e6;
+            border-radius: 12px;
+            padding: 12px;
+            max-height: 350px;
+            overflow-y: auto;
+            margin-bottom: 14px;
+        }
+
+        .file-item {
+            background: white;
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 5px solid #667eea;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .file-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+            border-left-color: #764ba2;
+        }
+
+        .file-item.selected {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-left-color: #ffd32a;
+            transform: translateX(8px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .file-item-header {
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .file-item-info {
+            font-size: 11px;
+            opacity: 0.85;
+            font-weight: 500;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.6);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: white;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .icon-btn {
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .icon-btn:hover {
+            transform: scale(1.15) rotate(5deg);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        }
+
+        .icon-btn:active {
+            transform: scale(0.95);
+        }
+
+        .icon-btn.rename {
+            background: linear-gradient(135deg, #0984e3, #74b9ff);
+        }
+
+        .icon-btn.rename-all {
+            background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+        }
+
+        .icon-btn.edit {
+            background: linear-gradient(135deg, #fdcb6e, #e17055);
+        }
+
+        .icon-btn.delete {
+            background: linear-gradient(135deg, #ff7675, #d63031);
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 25px;
+            max-height: 450px;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: center;
+            border-bottom: 1px solid #ecf0f1;
+            font-size: 12px;
+        }
+
+        th {
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: linear-gradient(90deg, #f8f9fa, #e9ecef);
+            transform: scale(1.01);
+        }
+
+        .text-result {
+            background: linear-gradient(135deg, #fdfefe, #f8f9fa);
+            border: 2px solid #dee2e6;
+            border-radius: 12px;
+            padding: 25px;
+            min-height: 350px;
+            max-height: 450px;
+            overflow-y: auto;
+            font-size: 13px;
+            line-height: 2;
+            color: #2c3e50;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .text-result p {
+            margin-bottom: 18px;
+            text-align: justify;
+            font-weight: 500;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            animation: fadeIn 0.3s ease-in;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 3% auto;
+            padding: 0;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 1000px;
+            animation: slideDown 0.4s ease-out;
+            box-shadow: 0 20px 80px rgba(0,0,0,0.5);
+            max-height: 90vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-80px) scale(0.95); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 20px 20px 0 0;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .modal-header h2 {
+            font-size: 22px;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .modal-body {
+            padding: 30px;
+            overflow-y: auto;
+            max-height: calc(90vh - 200px);
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 2px solid #e9ecef;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            position: sticky;
+            bottom: 0;
+            background: white;
+            z-index: 10;
+        }
+
+        .num-estratos-selector {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 2px solid #667eea;
+        }
+
+        .num-estratos-selector label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .num-estratos-selector select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .num-estratos-selector select:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.2);
+        }
+
+        .estratos-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .estrato-container {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 3px solid #667eea;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .estrato-container:hover {
+            border-color: #764ba2;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .estrato-header {
+            font-weight: 800;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ced4da;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .export-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            border-radius: 8px;
+            padding: 10px 14px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 11px;
+            white-space: nowrap;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .tooltip .tooltiptext::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #2c3e50 transparent transparent transparent;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .loading {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            z-index: 2000;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #00b894, #00cec9);
+            color: white;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideIn 0.4s ease-out;
+            font-weight: 600;
+            box-shadow: 0 6px 20px rgba(0, 184, 148, 0.4);
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        @media (max-width: 1400px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .estratos-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .watermark {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.95);
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #667eea;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+            font-weight: 700;
+            backdrop-filter: blur(10px);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #764ba2, #667eea);
+        }
+
+        .btn-icon-only {
+            width: auto;
+            padding: 12px 16px;
+            font-size: 16px;
+        }
+
+        .divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #667eea, transparent);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Panel Izquierdo -->
+        <div class="panel">
+            <div class="header">
+                <h1>🌍 REFRACCIÓN SÍSMICA PRO</h1>
+                <p>Análisis según ASTM D5777 | Versión 2.0 Professional</p>
+            </div>
+
+            <input type="file" id="fileInput" multiple accept="*">
+            <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                <span>📂</span> CARGAR ARCHIVOS
+            </button>
+
+            <button class="btn btn-add" onclick="addFileManually()">
+                <span>➕</span> AÑADIR ARCHIVO DIRECTAMENTE
+            </button>
+
+            <div class="section-title">📁 Archivos Cargados</div>
+            <div class="file-list scrollbar-custom" id="fileList"></div>
+
+            <div class="action-buttons">
+                <button class="icon-btn rename tooltip" onclick="renameFile()">
+                    🏷️
+                    <span class="tooltiptext">Renombrar</span>
+                </button>
+                <button class="icon-btn rename-all tooltip" onclick="renameAll()">
+                    📝
+                    <span class="tooltiptext">Renombrar todos</span>
+                </button>
+                <button class="icon-btn edit tooltip" onclick="editFile()">
+                    ✏️
+                    <span class="tooltiptext">Editar estratos</span>
+                </button>
+                <button class="icon-btn delete tooltip" onclick="deleteFile()">
+                    🗑️
+                    <span class="tooltiptext">Eliminar</span>
+                </button>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="section-title">📊 Estadísticas</div>
+            <div class="stats-container">
+                <div class="stat-box">
+                    <div class="stat-label">Archivos</div>
+                    <div class="stat-value" id="totalFiles">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Estratos</div>
+                    <div class="stat-value" id="totalStratos">0</div>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <button class="btn btn-analyze" onclick="analyzeAll()">
+                <span>🔬</span> ANALIZAR TODO
+            </button>
+
+            <button class="btn btn-export" onclick="exportToExcel()">
+                <span>📊</span> EXPORTAR A EXCEL
+            </button>
+
+            <button class="btn btn-word" onclick="exportToWord()">
+                <span>📄</span> EXPORTAR A WORD
+            </button>
+
+            <button class="btn btn-clear" onclick="clearAll()">
+                <span>🔄</span> LIMPIAR TODO
+            </button>
+        </div>
+
+        <!-- Panel Derecho -->
+        <div class="panel">
+            <div class="header">
+                <h1>📝 RESULTADOS DEL ANÁLISIS</h1>
+                <p>Visualización y exportación de datos geofísicos</p>
+            </div>
+
+            <div id="successMessage" class="success-message"></div>
+
+            <div class="section-title">📋 TABLA RESUMEN</div>
+            <div class="table-container scrollbar-custom">
+                <table id="resultTable">
+                    <thead>
+                        <tr>
+                            <th>Línea</th>
+                            <th>Long. (m)</th>
+                            <th>Horizonte</th>
+                            <th>Vp (m/s)</th>
+                            <th>Espesor (m)</th>
+                            <th>Descripción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="section-title">📄 DESCRIPCIÓN TÉCNICA</div>
+            <div class="text-result scrollbar-custom" id="textResult">
+                <p style="color: #95a5a6; font-style: italic;">
+                    Las descripciones técnicas aparecerán aquí después del análisis...
+                </p>
+            </div>
+
+            <div class="export-buttons">
+                <button class="btn btn-primary" onclick="copyText()">
+                    <span>📋</span> COPIAR
+                </button>
+                <button class="btn btn-export" onclick="exportToExcel()">
+                    <span>📊</span> EXCEL
+                </button>
+                <button class="btn btn-word" onclick="exportToWord()">
+                    <span>📄</span> WORD
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para editar estratos -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">✏️ Editar Estratos</h2>
+            </div>
+            <div class="modal-body scrollbar-custom">
+                <div class="num-estratos-selector">
+                    <label>Número de estratos:</label>
+                    <select id="numEstratos" onchange="updateEstratosForms()">
+                        <option value="1">1 estrato</option>
+                        <option value="2">2 estratos</option>
+                        <option value="3">3 estratos</option>
+                    </select>
+                </div>
+                <div id="estratosContainer" class="estratos-grid"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="saveEstratos()">✅ GUARDAR</button>
+                <button class="btn btn-clear" onclick="closeModal()">❌ CANCELAR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para añadir archivo manualmente -->
+    <div id="addFileModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2>➕ Añadir Archivo Directamente</h2>
+            </div>
+            <div class="modal-body scrollbar-custom">
+                <div class="form-group">
+                    <label>Nombre del archivo:</label>
+                    <input type="text" id="manualFileName" placeholder="Ej: LS15-01, MASW-05, REF-10">
+                </div>
+                <div class="form-group">
+                    <label>Pegar datos del archivo (3 columnas: Punto, Profundidad, Velocidad):</label>
+                    <textarea id="manualFileData" rows="15" style="width: 100%; padding: 12px; border: 2px solid #ced4da; border-radius: 8px; font-family: monospace; font-size: 12px;" placeholder="1    0.0    450&#10;2    2.5    520&#10;3    5.0    680&#10;..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="saveManualFile()">✅ AÑADIR</button>
+                <button class="btn btn-clear" onclick="closeAddFileModal()">❌ CANCELAR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading" class="loading">
+        <div class="spinner"></div>
+        <div style="text-align: center; font-weight: bold; color: #2c3e50; font-size: 16px;">Procesando...</div>
+    </div>
+
+    <!-- Watermark -->
+    <div class="watermark">
+        💎 Desarrollado por 2026 Geology Pro
+    </div>
+
+    <script>
+        let archivosData = [];
+        let selectedFileIndex = -1;
+        let currentEditingIndex = -1;
+
+        // Event listener para carga de archivos
+        document.getElementById('fileInput').addEventListener('change', handleFileSelect);
+
+        function handleFileSelect(event) {
+            const files = event.target.files;
+            for (let file of files) {
+                loadFile(file);
+            }
+            event.target.value = ''; // Reset input
+        }
+
+        function loadFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const content = e.target.result;
+                    const data = parseFileContent(content);
+                    
+                    if (validateData(data, file.name)) {
+                        processFile(data, file.name);
+                        showSuccess(`✅ Archivo "${file.name}" cargado correctamente`);
+                    }
+                } catch (error) {
+                    alert(`❌ Error al procesar ${file.name}:\n${error.message}`);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function parseFileContent(content) {
+            const lines = content.trim().split('\n');
+            const data = [];
+            
+            for (let line of lines) {
+                const values = line.trim().split(/\s+/);
+                if (values.length >= 3) {
+                    const row = values.slice(0, 3).map(v => parseFloat(v));
+                    if (row.every(v => !isNaN(v))) {
+                        data.push(row);
+                    }
+                }
+            }
+            
+            return data;
+        }
+
+        function validateData(data, filename) {
+            if (data.length < 5) {
+                throw new Error('El archivo debe tener al menos 5 puntos de datos');
+            }
+            
+            const velocidades = data.map(row => row[2]);
+            if (velocidades.some(v => v < 100 || v > 10000)) {
+                throw new Error('Las velocidades deben estar entre 100 y 10000 m/s');
+            }
+            
+            const profundidades = data.map(row => row[1]);
+            if (profundidades.some(p => p < 0)) {
+                throw new Error('Las profundidades no pueden ser negativas');
+            }
+            
+            return true;
+        }
+
+        function processFile(data, filename) {
+            // Invertir datos
+            data.reverse();
+            
+            const profundidadesRaw = data.map(row => row[1]);
+            const velocidadesRaw = data.map(row => row[2]);
+            
+            const profMax = Math.max(...profundidadesRaw);
+            const profundidades = profundidadesRaw.map(p => Math.abs(profMax - p));
+            const velocidades = velocidadesRaw;
+            
+            const longitudReal = Math.ceil(Math.max(...profundidades));
+            
+            const estratos = detectEstratos(profundidades, velocidades, longitudReal);
+            
+            const nombreCorto = filename.replace(/\.(txt|dat|csv)$/i, '').replace(/[^a-zA-Z0-9-_]/g, '_');
+            
+            archivosData.push({
+                nombre: filename,
+                nombreCorto: nombreCorto,
+                profundidades: profundidades,
+                velocidades: velocidades,
+                estratos: estratos,
+                longitud: longitudReal
+            });
+            
+            updateFileList();
+            updateStats();
+        }
+
+        function detectEstratos(profundidades, velocidades, longitudReal) {
+            const rangos = [
+                [0, 610, "materiales superficiales muy sueltos o poco consolidados"],
+                [610, 915, "materiales sueltos a moderadamente compactos"],
+                [915, 1500, "materiales moderadamente consolidados"],
+                [1500, 2500, "materiales compactos y consolidados"],
+                [2500, 4000, "materiales muy compactos o rocas meteorizadas"],
+                [4000, 6000, "rocas sedimentarias o metamórficas moderadamente competentes"],
+                [6000, 999999, "rocas sanas de alta competencia"]
+            ];
+            
+            let gruposEncontrados = [];
+            
+            for (let [vmin, vmax, desc] of rangos) {
+                const indices = [];
+                for (let i = 0; i < velocidades.length; i++) {
+                    if (velocidades[i] >= vmin && velocidades[i] < vmax) {
+                        indices.push(i);
+                    }
+                }
+                
+                if (indices.length > 0) {
+                    gruposEncontrados.push({
+                        indices: indices,
+                        vmin: vmin,
+                        vmax: vmax,
+                        descripcion: desc
+                    });
+                }
+            }
+            
+            // Limitar a 3 estratos
+            if (gruposEncontrados.length > 3) {
+                let estratosTemp = [gruposEncontrados[0]];
+                
+                let indicesIntermedios = [];
+                for (let i = 1; i < gruposEncontrados.length - 1; i++) {
+                    indicesIntermedios = indicesIntermedios.concat(gruposEncontrados[i].indices);
+                }
+                
+                if (indicesIntermedios.length > 0) {
+                    const vpPromedio = indicesIntermedios.reduce((sum, idx) => sum + velocidades[idx], 0) / indicesIntermedios.length;
+                    
+                    let descIntermedio = rangos[rangos.length - 1][2];
+                    for (let [vmin, vmax, desc] of rangos) {
+                        if (vpPromedio >= vmin && vpPromedio < vmax) {
+                            descIntermedio = desc;
+                            break;
+                        }
+                    }
+                    
+                    estratosTemp.push({
+                        indices: indicesIntermedios,
+                        descripcion: descIntermedio
+                    });
+                }
+                
+                estratosTemp.push(gruposEncontrados[gruposEncontrados.length - 1]);
+                gruposEncontrados = estratosTemp;
+            }
+            
+            const estratos = [];
+            
+            if (gruposEncontrados.length === 0) {
+                const vpPromedio = velocidades.reduce((a, b) => a + b, 0) / velocidades.length;
+                let descripcion = rangos[rangos.length - 1][2];
+                
+                for (let [vmin, vmax, desc] of rangos) {
+                    if (vpPromedio >= vmin && vpPromedio < vmax) {
+                        descripcion = desc;
+                        break;
+                    }
+                }
+                
+                estratos.push({
+                    numero: 1,
+                    profInicio: 0,
+                    profFin: longitudReal,
+                    vp: vpPromedio,
+                    vpMin: Math.min(...velocidades),
+                    vpMax: Math.max(...velocidades),
+                    descripcion: descripcion
+                });
+            } else {
+                // Crear estratos temporales con profundidad promedio para ordenar
+                let estratosTemp = [];
+                
+                gruposEncontrados.forEach((grupo, i) => {
+                    const indices = grupo.indices;
+                    const profInicio = profundidades[indices[0]];
+                    const profFin = profundidades[indices[indices.length - 1]];
+                    const profPromedio = (profInicio + profFin) / 2;
+                    const velsEstrato = indices.map(idx => velocidades[idx]);
+                    const vpPromedio = velsEstrato.reduce((a, b) => a + b, 0) / velsEstrato.length;
+                    const vpMin = Math.min(...velsEstrato);
+                    const vpMax = Math.max(...velsEstrato);
+                    
+                    estratosTemp.push({
+                        profInicio: profInicio,
+                        profFin: profFin,
+                        profPromedio: profPromedio,
+                        vp: vpPromedio,
+                        vpMin: vpMin,
+                        vpMax: vpMax,
+                        descripcion: grupo.descripcion
+                    });
+                });
+                
+                // ORDENAR POR PROFUNDIDAD PROMEDIO (de menor a mayor profundidad)
+                estratosTemp.sort((a, b) => a.profPromedio - b.profPromedio);
+                
+                // Asignar números en orden de profundidad
+                estratosTemp.forEach((estrato, i) => {
+                    estratos.push({
+                        numero: i + 1,
+                        profInicio: estrato.profInicio,
+                        profFin: estrato.profFin,
+                        vp: estrato.vp,
+                        vpMin: estrato.vpMin,
+                        vpMax: estrato.vpMax,
+                        descripcion: estrato.descripcion
+                    });
+                });
+                
+                // Ajustar límites para que sean continuos
+                estratos[0].profInicio = 0;
+                
+                for (let i = 0; i < estratos.length - 1; i++) {
+                    estratos[i].profFin = estratos[i + 1].profInicio;
+                }
+                
+                estratos[estratos.length - 1].profFin = longitudReal;
+            }
+            
+            return estratos;
+        }
+
+        function extractNumber(nombreCorto) {
+            // Extraer número del nombre del archivo
+            // Busca patrones como: REF14, LS15-01, MASW-05, etc.
+            const match = nombreCorto.match(/(\d+)/);
+            return match ? parseInt(match[0]) : 999999; // Si no hay número, al final
+        }
+
+        function sortArchivos() {
+            // Ordenar archivos por el número extraído del nombre
+            archivosData.sort((a, b) => {
+                const numA = extractNumber(a.nombreCorto);
+                const numB = extractNumber(b.nombreCorto);
+                return numA - numB;
+            });
+        }
+
+        function updateFileList() {
+            // Ordenar antes de mostrar
+            sortArchivos();
+            
+            const fileList = document.getElementById('fileList');
+            fileList.innerHTML = '';
+            
+            archivosData.forEach((archivo, index) => {
+                const div = document.createElement('div');
+                div.className = 'file-item' + (index === selectedFileIndex ? ' selected' : '');
+                div.onclick = () => selectFile(index);
+                
+                div.innerHTML = `
+                    <div class="file-item-header">📄 ${archivo.nombreCorto}</div>
+                    <div class="file-item-info">${archivo.estratos.length} estratos • ${archivo.longitud.toFixed(0)}m • Vp: ${Math.round(archivo.velocidades[0])}-${Math.round(archivo.velocidades[archivo.velocidades.length-1])} m/s</div>
+                `;
+                
+                fileList.appendChild(div);
+            });
+        }
+
+        function selectFile(index) {
+            selectedFileIndex = index;
+            updateFileList();
+        }
+
+        function updateStats() {
+            document.getElementById('totalFiles').textContent = archivosData.length;
+            const totalEstratos = archivosData.reduce((sum, arch) => sum + arch.estratos.length, 0);
+            document.getElementById('totalStratos').textContent = totalEstratos;
+        }
+
+        function renameFile() {
+            if (selectedFileIndex === -1) {
+                alert('⚠️ Seleccione un archivo de la lista');
+                return;
+            }
+            
+            const archivo = archivosData[selectedFileIndex];
+            const nuevoNombre = prompt('Nuevo nombre para el informe:', archivo.nombreCorto);
+            
+            if (nuevoNombre) {
+                archivo.nombreCorto = nuevoNombre;
+                updateFileList();
+                showSuccess('✅ Archivo renombrado correctamente');
+            }
+        }
+
+        function renameAll() {
+            if (archivosData.length === 0) {
+                alert('⚠️ No hay archivos cargados');
+                return;
+            }
+            
+            const prefijo = prompt('Prefijo para todos los archivos:\n(Ejemplo: LS15-, MASW-, REF-)', 'LS15-');
+            if (!prefijo) return;
+            
+            const numInicial = parseInt(prompt('Comenzar numeración desde:', '1'));
+            if (isNaN(numInicial)) return;
+            
+            // Ordenar primero antes de renombrar
+            sortArchivos();
+            
+            archivosData.forEach((archivo, i) => {
+                const numero = numInicial + i;
+                archivo.nombreCorto = `${prefijo}${numero.toString().padStart(2, '0')}`;
+            });
+            
+            updateFileList();
+            showSuccess(`✅ Archivos renombrados: ${prefijo}${numInicial.toString().padStart(2, '0')}, ${prefijo}${(numInicial+1).toString().padStart(2, '0')}...`);
+        }
+
+        function editFile() {
+            if (selectedFileIndex === -1) {
+                alert('⚠️ Seleccione un archivo de la lista');
+                return;
+            }
+            
+            currentEditingIndex = selectedFileIndex;
+            const archivo = archivosData[selectedFileIndex];
+            showEditModal(archivo);
+        }
+
+        function showEditModal(archivo) {
+            document.getElementById('modalTitle').textContent = `✏️ Editar Estratos - ${archivo.nombreCorto}`;
+            document.getElementById('numEstratos').value = archivo.estratos.length;
+            updateEstratosForms();
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        function updateEstratosForms() {
+            const archivo = archivosData[currentEditingIndex];
+            const numEstratos = parseInt(document.getElementById('numEstratos').value);
+            const container = document.getElementById('estratosContainer');
+            
+            // Redistribuir estratos si cambió el número
+            if (numEstratos !== archivo.estratos.length) {
+                const paso = archivo.longitud / numEstratos;
+                archivo.estratos = [];
+                
+                for (let i = 0; i < numEstratos; i++) {
+                    const profInicio = i * paso;
+                    const profFin = (i + 1) * paso;
+                    
+                    const indices = [];
+                    for (let j = 0; j < archivo.profundidades.length; j++) {
+                        if (archivo.profundidades[j] >= profInicio && archivo.profundidades[j] <= profFin) {
+                            indices.push(j);
+                        }
+                    }
+                    
+                    let vp = 0;
+                    if (indices.length > 0) {
+                        vp = indices.reduce((sum, idx) => sum + archivo.velocidades[idx], 0) / indices.length;
+                    } else {
+                        vp = archivo.velocidades.reduce((a, b) => a + b, 0) / archivo.velocidades.length;
+                    }
+                    
+                    archivo.estratos.push({
+                        numero: i + 1,
+                        profInicio: profInicio,
+                        profFin: i < numEstratos - 1 ? profFin : archivo.longitud,
+                        vp: vp,
+                        vpMin: vp,
+                        vpMax: vp,
+                        descripcion: getDescripcion(vp)
+                    });
+                }
+            }
+            
+            container.innerHTML = '';
+            
+            // ORDENAR estratos por número antes de mostrar
+            const estratosOrdenados = [...archivo.estratos].sort((a, b) => a.numero - b.numero);
+            
+            estratosOrdenados.forEach((estrato, i) => {
+                const div = document.createElement('div');
+                div.className = 'estrato-container';
+                div.innerHTML = `
+                    <div class="estrato-header">🔹 Estrato ${estrato.numero}</div>
+                    <div class="form-group">
+                        <label>Desde (m):</label>
+                        <input type="number" id="profInicio_${estrato.numero - 1}" value="${estrato.profInicio.toFixed(1)}" step="0.5" min="0" max="${archivo.longitud}">
+                    </div>
+                    <div class="form-group">
+                        <label>Hasta (m):</label>
+                        <input type="number" id="profFin_${estrato.numero - 1}" value="${estrato.profFin.toFixed(1)}" step="0.5" min="0" max="${archivo.longitud}">
+                    </div>
+                    <div class="form-group">
+                        <label>Velocidad Vp (m/s):</label>
+                        <input type="number" id="vp_${estrato.numero - 1}" value="${Math.round(estrato.vp)}" step="50" min="100" max="10000" onchange="updateDescripcionAuto(${estrato.numero - 1})">
+                    </div>
+                    <div class="form-group">
+                        <label>Descripción:</label>
+                        <select id="desc_${estrato.numero - 1}">
+                            <option value="materiales superficiales muy sueltos o poco consolidados">materiales superficiales muy sueltos o poco consolidados</option>
+                            <option value="materiales sueltos a moderadamente compactos">materiales sueltos a moderadamente compactos</option>
+                            <option value="materiales moderadamente consolidados">materiales moderadamente consolidados</option>
+                            <option value="materiales compactos y consolidados">materiales compactos y consolidados</option>
+                            <option value="materiales muy compactos o rocas meteorizadas">materiales muy compactos o rocas meteorizadas</option>
+                            <option value="rocas sedimentarias o metamórficas moderadamente competentes">rocas sedimentarias o metamórficas moderadamente competentes</option>
+                            <option value="rocas sanas de alta competencia">rocas sanas de alta competencia</option>
+                        </select>
+                    </div>
+                `;
+                container.appendChild(div);
+                
+                // Set descripción actual
+                document.getElementById(`desc_${estrato.numero - 1}`).value = estrato.descripcion;
+            });
+        }
+
+        function getDescripcion(vp) {
+            if (vp < 610) return "materiales superficiales muy sueltos o poco consolidados";
+            if (vp < 915) return "materiales sueltos a moderadamente compactos";
+            if (vp < 1500) return "materiales moderadamente consolidados";
+            if (vp < 2500) return "materiales compactos y consolidados";
+            if (vp < 4000) return "materiales muy compactos o rocas meteorizadas";
+            if (vp < 6000) return "rocas sedimentarias o metamórficas moderadamente competentes";
+            return "rocas sanas de alta competencia";
+        }
+
+        function updateDescripcionAuto(index) {
+            const vp = parseFloat(document.getElementById(`vp_${index}`).value);
+            const desc = getDescripcion(vp);
+            document.getElementById(`desc_${index}`).value = desc;
+        }
+
+        function saveEstratos() {
+            const archivo = archivosData[currentEditingIndex];
+            const numEstratos = archivo.estratos.length;
+            
+            // Ordenar estratos por número antes de actualizar
+            const estratosOrdenados = [...archivo.estratos].sort((a, b) => a.numero - b.numero);
+            
+            for (let i = 0; i < numEstratos; i++) {
+                const estrato = estratosOrdenados[i];
+                const idx = i; // índice basado en el orden
+                
+                estrato.profInicio = parseFloat(document.getElementById(`profInicio_${idx}`).value);
+                estrato.profFin = parseFloat(document.getElementById(`profFin_${idx}`).value);
+                estrato.vp = parseFloat(document.getElementById(`vp_${idx}`).value);
+                estrato.vpMin = estrato.vp;
+                estrato.vpMax = estrato.vp;
+                estrato.descripcion = document.getElementById(`desc_${idx}`).value;
+            }
+            
+            closeModal();
+            showSuccess('✅ Estratos actualizados correctamente');
+        }
+
+        function closeModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        function deleteFile() {
+            if (selectedFileIndex === -1) {
+                alert('⚠️ Seleccione un archivo de la lista');
+                return;
+            }
+            
+            const archivo = archivosData[selectedFileIndex];
+            
+            if (confirm(`🗑️ ¿Está seguro de eliminar el archivo:\n${archivo.nombreCorto}?`)) {
+                archivosData.splice(selectedFileIndex, 1);
+                selectedFileIndex = -1;
+                updateFileList();
+                updateStats();
+                showSuccess('✅ Archivo eliminado correctamente');
+            }
+        }
+
+        function addFileManually() {
+            document.getElementById('manualFileName').value = '';
+            document.getElementById('manualFileData').value = '';
+            document.getElementById('addFileModal').style.display = 'block';
+        }
+
+        function saveManualFile() {
+            const nombre = document.getElementById('manualFileName').value.trim();
+            const datos = document.getElementById('manualFileData').value.trim();
+            
+            if (!nombre) {
+                alert('⚠️ Ingrese un nombre para el archivo');
+                return;
+            }
+            
+            if (!datos) {
+                alert('⚠️ Pegue los datos del archivo');
+                return;
+            }
+            
+            try {
+                const data = parseFileContent(datos);
+                
+                if (validateData(data, nombre)) {
+                    processFile(data, nombre);
+                    closeAddFileModal();
+                    showSuccess(`✅ Archivo "${nombre}" añadido correctamente`);
+                }
+            } catch (error) {
+                alert(`❌ Error al procesar los datos:\n${error.message}`);
+            }
+        }
+
+        function closeAddFileModal() {
+            document.getElementById('addFileModal').style.display = 'none';
+        }
+
+        function analyzeAll() {
+            if (archivosData.length === 0) {
+                alert('⚠️ No hay archivos cargados');
+                return;
+            }
+            
+            showLoading(true);
+            
+            setTimeout(() => {
+                // ORDENAR archivos por número antes de analizar
+                sortArchivos();
+                
+                const tableBody = document.getElementById('tableBody');
+                tableBody.innerHTML = '';
+                
+                let textosCompletos = [];
+                
+                // Procesar archivos en el ORDEN NUMÉRICO
+                for (let i = 0; i < archivosData.length; i++) {
+                    const archivo = archivosData[i];
+                    
+                    // Procesar estratos en orden (1, 2, 3)
+                    const estratosOrdenados = [...archivo.estratos].sort((a, b) => a.numero - b.numero);
+                    
+                    estratosOrdenados.forEach(estrato => {
+                        const row = tableBody.insertRow();
+                        row.innerHTML = `
+                            <td>${archivo.nombreCorto}</td>
+                            <td>${Math.round(archivo.longitud)}</td>
+                            <td>E-${estrato.numero}</td>
+                            <td>${Math.round(estrato.vpMin)} - ${Math.round(estrato.vpMax)}</td>
+                            <td>${estrato.profInicio.toFixed(1)} - ${estrato.profFin.toFixed(1)}</td>
+                            <td style="text-align: left;">${estrato.descripcion}</td>
+                        `;
+                    });
+                    
+                    const texto = generateText(archivo);
+                    textosCompletos.push(texto);
+                }
+                
+                const textoFinal = textosCompletos.join('\n\n');
+                document.getElementById('textResult').innerHTML = textoFinal.split('\n\n').map(p => `<p>${p}</p>`).join('');
+                
+                showLoading(false);
+                showSuccess(`✅ Análisis completado: ${archivosData.length} archivos procesados`);
+            }, 500);
+        }
+
+        function generateText(archivo) {
+            const nombre = archivo.nombreCorto;
+            // Ordenar estratos por número antes de generar texto
+            const estratos = [...archivo.estratos].sort((a, b) => a.numero - b.numero);
+            const longitud = archivo.longitud;
+            const n = estratos.length;
+            
+            let partes = [];
+            
+            if (n === 1) {
+                partes.push(`En el perfil sísmico ${nombre} se identifica un único estrato geofísico homogéneo.`);
+            } else if (n === 2) {
+                partes.push(`En el perfil sísmico ${nombre} se identifica un incremento de las velocidades de onda P con la profundidad, permitiendo distinguir dos estratos diferenciados.`);
+            } else {
+                partes.push(`En el perfil sísmico ${nombre} se identifica un incremento progresivo de las velocidades de onda P con la profundidad, permitiendo distinguir tres estratos diferenciados.`);
+            }
+            
+            estratos.forEach((e, i) => {
+                const pi = e.profInicio;
+                const pf = e.profFin;
+                const desc = e.descripcion;
+                
+                // Calcular media geométrica
+                const indices = [];
+                for (let j = 0; j < archivo.profundidades.length; j++) {
+                    if (archivo.profundidades[j] >= pi && archivo.profundidades[j] <= pf) {
+                        indices.push(j);
+                    }
+                }
+                
+                let vpGeometrica = e.vp;
+                if (indices.length > 0) {
+                    const velsEstrato = indices.map(idx => archivo.velocidades[idx]).filter(v => v > 0);
+                    if (velsEstrato.length > 0) {
+                        const producto = velsEstrato.reduce((a, b) => a * b, 1);
+                        vpGeometrica = Math.pow(producto, 1 / velsEstrato.length);
+                    }
+                }
+                
+                let txt = '';
+                if (i === 0) {
+                    if (n === 1) {
+                        txt = `En toda la profundidad investigada (hasta ${Math.round(longitud)} m), las velocidades alcanzan ${Math.round(vpGeometrica)} m/s, lo que sugiere la presencia de ${desc}.`;
+                    } else {
+                        txt = `En los primeros ${pf.toFixed(1)} metros, las velocidades alcanzan ${Math.round(vpGeometrica)} m/s, lo que sugiere la presencia de ${desc}.`;
+                    }
+                } else if (i === n - 1) {
+                    txt = `A partir de ${pi.toFixed(1)} metros de profundidad, las velocidades Vp alcanzan hasta ${Math.round(vpGeometrica)} m/s, lo que refleja la presencia de ${desc}, con propiedades mecánicas superiores a los estratos anteriores.`;
+                } else {
+                    txt = `Entre ${pi.toFixed(1)} y ${pf.toFixed(1)} metros de profundidad, las velocidades oscilan en torno a ${Math.round(vpGeometrica)} m/s, indicando la presencia de ${desc}, con mayor competencia respecto al estrato suprayacente.`;
+                }
+                
+                partes.push(txt);
+            });
+            
+            return partes.join(' ');
+        }
+
+        function exportToExcel() {
+            if (archivosData.length === 0) {
+                alert('⚠️ No hay datos para exportar');
+                return;
+            }
+            
+            showLoading(true);
+            
+            setTimeout(() => {
+                // ORDENAR archivos por número antes de exportar
+                sortArchivos();
+                
+                const wb = XLSX.utils.book_new();
+                
+                // Hoja de resumen
+                const wsData = [['Línea', 'Long. (m)', 'Horizonte', 'Vp (m/s)', 'Espesor (m)', 'Descripción']];
+                
+                // Procesar archivos en el ORDEN NUMÉRICO
+                for (let i = 0; i < archivosData.length; i++) {
+                    const archivo = archivosData[i];
+                    
+                    // Procesar estratos en orden (1, 2, 3)
+                    const estratosOrdenados = [...archivo.estratos].sort((a, b) => a.numero - b.numero);
+                    
+                    estratosOrdenados.forEach(estrato => {
+                        wsData.push([
+                            archivo.nombreCorto,
+                            Math.round(archivo.longitud),
+                            `E-${estrato.numero}`,
+                            `${Math.round(estrato.vpMin)} - ${Math.round(estrato.vpMax)}`,
+                            `${estrato.profInicio.toFixed(1)} - ${estrato.profFin.toFixed(1)}`,
+                            estrato.descripcion
+                        ]);
+                    });
+                }
+                
+                const ws = XLSX.utils.aoa_to_sheet(wsData);
+                
+                // Ajustar anchos de columna
+                ws['!cols'] = [
+                    {wch: 15},
+                    {wch: 12},
+                    {wch: 12},
+                    {wch: 18},
+                    {wch: 20},
+                    {wch: 60}
+                ];
+                
+                XLSX.utils.book_append_sheet(wb, ws, 'Resumen');
+                
+                // Guardar archivo
+                XLSX.writeFile(wb, 'Resumen_Refraccion_Sismica.xlsx');
+                
+                showLoading(false);
+                showSuccess('✅ Excel exportado correctamente');
+            }, 500);
+        }
+
+        function exportToWord() {
+            if (archivosData.length === 0) {
+                alert('⚠️ No hay datos para exportar');
+                return;
+            }
+            
+            showLoading(true);
+            
+            setTimeout(() => {
+                // ORDENAR archivos por número antes de exportar
+                sortArchivos();
+                
+                let htmlContent = `
+                    <html xmlns:o='urn:schemas-microsoft-com:office:office' 
+                          xmlns:w='urn:schemas-microsoft-com:office:word' 
+                          xmlns='http://www.w3.org/TR/REC-html40'>
+                    <head>
+                        <meta charset='utf-8'>
+                        <title>Informe Refracción Sísmica</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; font-size: 11pt; line-height: 1.8; }
+                            h1 { color: #2c3e50; text-align: center; font-size: 18pt; margin-bottom: 10pt; }
+                            h2 { color: #34495e; font-size: 14pt; margin-top: 20pt; margin-bottom: 10pt; }
+                            p { text-align: justify; margin-bottom: 12pt; }
+                            table { width: 100%; border-collapse: collapse; margin: 20pt 0; }
+                            th { background-color: #34495e; color: white; padding: 10pt; font-weight: bold; border: 1px solid #2c3e50; }
+                            td { border: 1px solid #bdc3c7; padding: 8pt; }
+                            tr:nth-child(even) { background-color: #f8f9fa; }
+                        </style>
+                    </head>
+                    <body>
+                        <h1>🌍 INFORME DE REFRACCIÓN SÍSMICA</h1>
+                        <h2>Análisis según ASTM D5777</h2>
+                        
+                        <h2>1. TABLA RESUMEN</h2>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Línea</th>
+                                    <th>Long. (m)</th>
+                                    <th>Horizonte</th>
+                                    <th>Vp (m/s)</th>
+                                    <th>Espesor (m)</th>
+                                    <th>Descripción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                
+                // Procesar archivos en el ORDEN NUMÉRICO
+                for (let i = 0; i < archivosData.length; i++) {
+                    const archivo = archivosData[i];
+                    
+                    // Procesar estratos en orden (1, 2, 3)
+                    const estratosOrdenados = [...archivo.estratos].sort((a, b) => a.numero - b.numero);
+                    
+                    estratosOrdenados.forEach(estrato => {
+                        htmlContent += `
+                            <tr>
+                                <td style="text-align: center;">${archivo.nombreCorto}</td>
+                                <td style="text-align: center;">${Math.round(archivo.longitud)}</td>
+                                <td style="text-align: center;">E-${estrato.numero}</td>
+                                <td style="text-align: center;">${Math.round(estrato.vpMin)} - ${Math.round(estrato.vpMax)}</td>
+                                <td style="text-align: center;">${estrato.profInicio.toFixed(1)} - ${estrato.profFin.toFixed(1)}</td>
+                                <td>${estrato.descripcion}</td>
+                            </tr>
+                        `;
+                    });
+                }
+                
+                htmlContent += `
+                            </tbody>
+                        </table>
+                        
+                        <h2>2. DESCRIPCIÓN TÉCNICA</h2>
+                `;
+                
+                // Procesar descripciones en el ORDEN NUMÉRICO
+                for (let i = 0; i < archivosData.length; i++) {
+                    const archivo = archivosData[i];
+                    const texto = generateText(archivo);
+                    htmlContent += `<p>${texto}</p>`;
+                }
+                
+                htmlContent += `
+                    </body>
+                    </html>
+                `;
+                
+                // Crear blob y descargar
+                const blob = new Blob(['\ufeff', htmlContent], {
+                    type: 'application/msword'
+                });
+                
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'Informe_Refraccion_Sismica.doc';
+                link.click();
+                
+                showLoading(false);
+                showSuccess('✅ Word exportado correctamente');
+            }, 500);
+        }
+
+        function copyText() {
+            const text = document.getElementById('textResult').innerText;
+            
+            if (!text || text.includes('aparecerán aquí')) {
+                alert('⚠️ No hay texto para copiar');
+                return;
+            }
+            
+            navigator.clipboard.writeText(text).then(() => {
+                showSuccess('✅ Texto copiado al portapapeles');
+            });
+        }
+
+        function clearAll() {
+            if (archivosData.length === 0) {
+                alert('⚠️ No hay datos para limpiar');
+                return;
+            }
+            
+            if (confirm('🔄 ¿Limpiar todos los datos?')) {
+                archivosData = [];
+                selectedFileIndex = -1;
+                
+                updateFileList();
+                updateStats();
+                
+                document.getElementById('tableBody').innerHTML = '';
+                document.getElementById('textResult').innerHTML = '<p style="color: #95a5a6; font-style: italic;">Las descripciones técnicas aparecerán aquí después del análisis...</p>';
+                
+                showSuccess('✅ Todos los datos han sido limpiados');
+            }
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.classList.add('show');
+            
+            setTimeout(() => {
+                successDiv.classList.remove('show');
+            }, 3000);
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').classList.toggle('active', show);
+        }
+
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            const editModal = document.getElementById('editModal');
+            const addModal = document.getElementById('addFileModal');
+            
+            if (event.target === editModal) {
+                closeModal();
+            }
+            if (event.target === addModal) {
+                closeAddFileModal();
+            }
+        }
+    </script>
+</body>
+</html>
